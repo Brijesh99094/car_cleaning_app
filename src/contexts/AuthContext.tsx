@@ -99,9 +99,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = async (data: Partial<User>) => {
     if (!user) throw new Error('No user logged in');
 
-    const { error } = await supabase
-      .from('users')
-      .upsert({ ...data, id: user.id });
+    const { error } = await supabase.rpc('upsert_user_profile', {
+      p_name:      data.name ?? '',
+      p_mobile:    data.mobile ?? null,
+      p_role:      data.role ?? 'customer',
+      p_is_active: data.is_active ?? true,
+    });
 
     if (error) throw error;
     await loadProfile(user.id);
